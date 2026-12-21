@@ -7,6 +7,10 @@ module RadiantWindcave
   class EngineTest < ActiveSupport::TestCase
     Payments = RadiantMembershipManager::OnlinePayments
 
+    # Radiant caches settings outside the database, so a test's rollback
+    # doesn't undo them: each test starts from the database's settings.
+    setup { Radiant::Config.initialize_cache }
+
     def with_credentials(windcave)
       credentials = Rails.application.credentials
       original = credentials.method(:windcave)
