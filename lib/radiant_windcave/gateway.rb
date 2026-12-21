@@ -11,12 +11,9 @@ module RadiantWindcave
   # they come back (or Windcave notifies the site) look the session up.
   #
   # It answers the two calls the membership manager's OnlinePayments asks of a
-  # payment provider, start and result, so a site installs it with
-  #
-  #   RadiantMembershipManager::OnlinePayments.gateway =
-  #     RadiantWindcave::Gateway.new(**Rails.application.credentials.windcave)
-  #
-  # where the credentials hold username, api_key and, for testing, host.
+  # payment provider, start and result. In a Radiant site the engine makes
+  # one when a payment needs it (RadiantWindcave.site_gateway); on its own
+  # it takes the username, API key, host and currency.
   #
   # The old code (NZFFA's lib/px_pay_party.rb, bf0b6f3) used PxPay 1.0,
   # which Windcave now lists as legacy.

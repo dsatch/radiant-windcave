@@ -5,30 +5,41 @@ membership manager and the conference gem. It uses Windcave's REST API,
 which Windcave recommends for new integrations. NZFFA's old code used
 PxPay 1.0, which Windcave now lists as legacy.
 
-The membership manager takes online payments through whichever payment
-provider gem a site installs. With none, the site takes no online
-payments. This gem is the provider NZFFA and Specialty Timbers use;
-another organisation can install a different one.
+It's a Radiant extension. Installing it offers Windcave to the membership
+manager as a payment provider, and the membership manager's
+`membership.payment_provider` setting chooses it (or another installed
+provider, or none, for no online payments). This gem is the provider
+NZFFA and Specialty Timbers use; another organisation can install a
+different one. The gateway also works on its own, outside Radiant.
 
 ## Setting it up
 
-Windcave issues a REST API username and API key. Keep them in the site's
-encrypted credentials (`bin/rails credentials:edit`):
+1. Add it to the site's Gemfile:
 
-```yaml
-windcave:
-  username: YourRestUsername
-  api_key: your-api-key
-  # host: uat.windcave.com   # Windcave's test host, while testing
-  # currency: NZD
-```
+   ```ruby
+   gem "radiant_windcave", github: "dsatch/radiant-windcave", branch: "rails8"
+   ```
 
-Then, in an initializer:
+   and run the migrations, which store its setting's default.
 
-```ruby
-RadiantMembershipManager::OnlinePayments.gateway =
-  RadiantWindcave::Gateway.new(**Rails.application.credentials.windcave)
-```
+2. Windcave issues a REST API username and API key. They're secrets, so
+   keep them in the site's encrypted credentials
+   (`bin/rails credentials:edit`):
+
+   ```yaml
+   windcave:
+     username: YourRestUsername
+     api_key: your-api-key
+   ```
+
+3. On the Settings screen, set `membership.payment_provider` to Windcave.
+   `windcave.test_mode?` takes payments on Windcave's test host, where no
+   card is charged; leave it off for real payments. Payments are in the
+   membership manager's `membership.currency`.
+
+Settings changes count from the next payment. If Windcave is chosen but
+the credentials are missing, members aren't offered online payment and
+the log says why.
 
 ## How a payment goes
 
@@ -56,8 +67,11 @@ amount paid matches the order.
 ## Tests
 
 ```bash
-bundle exec rake test
+bundle exec rake
 ```
 
-The tests stand in for Windcave, and check the amount format against a
-copy of the old PxPay code in `test/legacy/nzffa`.
+The gateway's tests stand in for Windcave, and check the amount format
+against a copy of the old PxPay code in `test/legacy/nzffa`. Then
+`rake test:rails` boots Radiant with the membership manager and checks
+that Windcave is offered, chosen and made from the credentials and
+settings.

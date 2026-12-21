@@ -6,4 +6,11 @@ Rake::TestTask.new(:test) do |t|
   t.warning = false
 end
 
-task default: :test
+# The engine inside Radiant, with the membership manager.
+Rake::TestTask.new("test:rails") do |t|
+  t.libs << "test" << "lib"
+  t.pattern = "test/rails/**/*_test.rb"
+  t.warning = false
+end
+
+task default: [:test, "test:rails"]
