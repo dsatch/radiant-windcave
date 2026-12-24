@@ -75,3 +75,11 @@ against a copy of the old PxPay code in `test/legacy/nzffa`. Then
 `rake test:rails` boots Radiant with the membership manager and checks
 that Windcave is offered, chosen and made from the credentials and
 settings.
+
+## Acknowledgements
+
+Written by Dean Satchell.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
